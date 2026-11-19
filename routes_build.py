@@ -97,6 +97,9 @@ def build_form(error="", genre=""):
         + field(escape(_("כמות שירים")),
                 f'<input name="count" type="number" value="20" min="5" max="{MAX_TRACKS}" required>',
                 escape(_("בין 5 ל-{a0}", a0=MAX_TRACKS)))
+        + field(escape(_("או לפי משך (בדקות)")),
+                '<input name="minutes" type="number" min="10" max="600" placeholder="60">',
+                escape(_("אם ממלאים, מחליף את הכמות. שיר אורך כ-3.5 דקות בממוצע")))
         + ("" if web.is_guest() else f'<label class="check"><input type="checkbox" name="personal" checked> '
                                      f'{escape(_("לשלב שירים של האמנים המועדפים עליי"))}</label>')
         + "</details>"
@@ -219,11 +222,26 @@ def read_criteria():
         count = min(max(int(request.form.get("count", 20)), 5), MAX_TRACKS)
     except ValueError:
         count = 20
+    count = count_for_minutes(request.form.get("minutes", ""), count)
     return {
         "source": source, "genre": genre, "mood": mood, "event": event, "language": language,
         "count": count, "personal": "personal" in request.form and not web.is_guest(),
         "ranges": read_ranges(), "years": read_years(),
     }
+
+
+AVERAGE_SONG_MINUTES = 3.5
+
+
+def count_for_minutes(value, default):
+    """כמות שירים לפי משך מבוקש בדקות (ממוצע שיר: 3.5 דקות). ריק או לא תקין: הכמות הרגילה."""
+    try:
+        minutes = int(value)
+    except (TypeError, ValueError):
+        return default
+    if not 10 <= minutes <= 600:
+        return default
+    return min(max(round(minutes / AVERAGE_SONG_MINUTES), 5), MAX_TRACKS)
 
 
 def read_years():

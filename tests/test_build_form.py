@@ -86,3 +86,15 @@ def test_build_form_has_surprise_button_and_script():
     with app.test_request_context("/build"):
         html = routes_build.build_form()
     assert 'id="surprise"' in html and "requestSubmit" in html
+
+
+def test_minutes_replace_the_count_only_when_valid():
+    assert routes_build.count_for_minutes("60", 20) == 17
+    assert routes_build.count_for_minutes("", 20) == 20
+    assert routes_build.count_for_minutes("abc", 20) == 20
+    assert routes_build.count_for_minutes("5", 20) == 20          # פחות מ-10 דקות: לא תקין
+    assert routes_build.count_for_minutes("600", 20) == 171
+    with form(minutes="35", count="20"):
+        assert routes_build.read_criteria()["count"] == 10
+    with form(count="20"):
+        assert routes_build.read_criteria()["count"] == 20

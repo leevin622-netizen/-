@@ -73,3 +73,23 @@ def test_guest_page_in_english(client, monkeypatch):
     client.post("/lang", data={"csrf": token, "lang": "en", "back": "/"})
     html = client.post("/build", data={"csrf": token, "genre_choice": "rock", "count": "8"}).get_data(as_text=True)
     assert "Copy Spotify links" in html and "Log in to save on Spotify" in html and "browsing as a guest" in html
+
+
+def test_account_outside_the_allowlist_gets_a_friendly_page_and_guest_mode(client, monkeypatch):
+    import spotipy
+    sp = FakeSpotify()
+
+    def forbidden(*args, **kwargs):
+        raise spotipy.SpotifyException(403, -1, "User not registered in the Developer Dashboard")
+
+    sp.current_user_saved_tracks = forbidden
+    monkeypatch.setattr(web, "get_spotify_client", lambda: sp)
+    with client.session_transaction() as session:
+        session["token_info"] = {"access_token": "x"}
+        session["scope"] = web.SCOPE
+        session["user_id"] = "tester"
+    response = client.get("/saved-tracks")
+    html = response.get_data(as_text=True)
+    assert response.status_code == 403 and "לא מאושר באפליקציה" in html and 'href="/build"' in html
+    with client.session_transaction() as session:
+        assert "token_info" not in session and session["guest"] and session["user_id"].startswith("guest-")

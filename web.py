@@ -748,6 +748,17 @@ def spotify_error(error):
     if error.http_status == 401:
         session.pop("token_info", None)
         return redirect("/login")
+    if error.http_status == 403 and "token_info" in session:
+        # החשבון לא ברשימת המשתמשים המורשים של האפליקציה (מצב פיתוח בספוטיפיי: עד 5 משתמשים). ממשיכים כאורחים
+        for key in ("token_info", "user_name"):
+            session.pop(key, None)
+        session["guest"] = True
+        session["user_id"] = "guest-" + secrets.token_urlsafe(8)
+        return page(_(
+            '<h1>החשבון הזה עוד לא מאושר באפליקציה</h1><p class="note">ספוטיפיי מאפשר לאפליקציה הזאת רק למשתמשים ברשימה מורשית '
+            'קטנה. אפשר להמשיך עכשיו כאורח: לבנות פלייליסט ולהעתיק את הקישורים שלו לספוטיפיי. כדי להתחבר עם החשבון, '
+            "בקשו מבעל האפליקציה להוסיף את האימייל שלכם לרשימה.</p>"
+            '<a class="btn" href="/build">🎧 המשך כאורח</a>')), 403
     if error.http_status == 429:
         remember_limit(error)
         # ההודעה עם השעה מופיעה מעל העמוד (notices), כאן רק מה שקרה
