@@ -621,6 +621,16 @@ EXPORT_JS = """
       return [text(r.cells[3]), text(r.cells[4]), text(r.cells[5])];
     });
   }
+  // קישורי השירים בספוטיפיי, אחד בכל שורה. אפשר להדביק אותם בפלייליסט חדש בספוטיפיי (במחשב)
+  function spotifyLinks() {
+    return Array.from(document.querySelectorAll("#playlist > li")).filter(function (li) {
+      var box = li.querySelector("input[type=checkbox]");
+      return !box || box.checked;
+    }).map(function (li) {
+      var a = li.querySelector(".title a[href*='/track/']");
+      return a ? a.href : "";
+    }).filter(Boolean);
+  }
   function csvField(value) { return '"' + String(value).replace(/"/g, '""') + '"'; }
   function fallback(value, done) {
     var box = document.createElement("textarea");
@@ -641,8 +651,9 @@ EXPORT_JS = """
       if (!button) return;
       var songs = bar.dataset.export === "playlist" ? fromList() : fromTable();
       if (!songs.length) { alert(X.empty); return; }
-      if (button.dataset.kind === "copy") {
+      if (button.dataset.kind === "copy" || button.dataset.kind === "links") {
         var lines = songs.map(function (s) { return s[1] ? s[1] + " - " + s[0] : s[0]; });
+        if (button.dataset.kind === "links") lines = spotifyLinks();
         var label = button.dataset.label || button.textContent;
         button.dataset.label = label;
         copy(lines.join("\\n"), function () {

@@ -98,7 +98,9 @@ def export_toolbar(source):
         f'<div class="toolbar export" data-export="{source}">'
         f'<button type="button" class="btn secondary" data-kind="copy">{escape(_("📋 העתקת הרשימה"))}</button>'
         f'<button type="button" class="btn secondary" data-kind="csv">{escape(_("⬇️ הורדה כקובץ (CSV)"))}</button>'
-        "</div>"
+        + (f'<button type="button" class="btn secondary" data-kind="links">{escape(_("🔗 העתקת קישורי ספוטיפיי"))}</button>'
+           if source == "playlist" else "")
+        + "</div>"
     )
 
 
@@ -124,7 +126,7 @@ def json_for_page(value):
 @app.route("/preview")
 def preview_lookup():
     """כתובת קטע של 30 שניות לשיר, לכפתור ▶ בטבלת השירים שאהבת. נטען רק כשלוחצים."""
-    if not session.get("token_info"):
+    if not (session.get("token_info") or web.is_guest()):
         return {"url": ""}, 401
     url = preview_url(request.args.get("artist", ""), request.args.get("title", ""))
     return {"url": url}

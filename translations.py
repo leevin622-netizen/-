@@ -430,4 +430,9 @@ TRANSLATIONS = {
     'תודה שהקשבתם 🎧': {'en': 'Thanks for listening 🎧'},
     '<h2>🧾 הקבלה שלי</h2>': {'en': '<h2>🧾 My receipt</h2>'},
     '📋 העתקת הקבלה': {'en': '📋 Copy the receipt'},
+    '🔗 העתקת קישורי ספוטיפיי': {'en': '🔗 Copy Spotify links'},
+    '<span class="user">אורח · <a href="/login">התחברות לספוטיפיי</a></span>': {'en': '<span class="user">Guest · <a href="/login">Log in with Spotify</a></span>'},
+    '<a class="btn" href="/login">🔐 התחברות לשמירה בספוטיפיי</a>': {'en': '<a class="btn" href="/login">🔐 Log in to save on Spotify</a>'},
+    '<div class="warn">אתם גולשים כאורחים, ולכן אי אפשר לשמור ישירות בספוטיפיי. לחצו "העתקת קישורי ספוטיפיי", פתחו פלייליסט חדש בספוטיפיי (במחשב) והדביקו בו (Ctrl+V). אפשר גם להעתיק רשימה או להוריד קובץ.</div>': {'en': '<div class="warn">You are browsing as a guest, so the playlist cannot be saved to Spotify directly. Press "Copy Spotify links", open a new playlist in Spotify (on a computer) and paste into it (Ctrl+V). You can also copy the list or download a file.</div>'},
+    '<p><a class="btn secondary" href="/guest">🎧 נסו בלי חשבון ספוטיפיי</a></p><p class="note">בלי התחברות אפשר לבנות פלייליסט ולהעתיק את הקישורים שלו לספוטיפיי. שמירה אוטומטית בחשבון דורשת התחברות.</p>': {'en': '<p><a class="btn secondary" href="/guest">🎧 Try it without a Spotify account</a></p><p class="note">Without logging in you can build a playlist and copy its links into Spotify. Saving automatically to your account requires logging in.</p>'},
 }

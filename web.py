@@ -219,9 +219,37 @@ def make_auth():
     )
 
 
+# אורח: מי שלא מחובר לספוטיפיי. ספוטיפיי מאפשר לאפליקציה במצב פיתוח רק 5 משתמשים מורשים, ולכן כל השאר
+# יכולים לבנות פלייליסט בלי חשבון: החיפוש רץ עם הרשאות האפליקציה עצמה, והתוצאה מועתקת או מיוצאת (בלי שמירה בחשבון)
+GUEST_ENDPOINTS = {"build", "build_more", "preview_lookup"}
+
+
+def is_guest():
+    return bool(session.get("guest")) and not session.get("token_info")
+
+
+_guest_auth = {}
+
+
+def guest_client():
+    """לקוח ספוטיפיי עם הרשאות האפליקציה בלבד (חיפוש). אין לו גישה לשום חשבון."""
+    if "auth" not in _guest_auth:
+        _guest_auth["auth"] = SpotifyClientCredentials(
+            client_id=os.getenv("SPOTIFY_CLIENT_ID"), client_secret=os.getenv("SPOTIFY_CLIENT_SECRET"),
+            cache_handler=MemoryCacheHandler(),
+        )
+    try:
+        token = _guest_auth["auth"].get_access_token(as_dict=False)
+    except (SpotifyOauthError, requests.RequestException):
+        return None
+    return user_client(token)
+
+
 def get_spotify_client():
     token_info = session.get("token_info")
     if not token_info:
+        if is_guest() and request.endpoint in GUEST_ENDPOINTS:
+            return guest_client()
         return None
     auth = make_auth()
     if auth.is_token_expired(token_info):
@@ -467,6 +495,8 @@ def page(body, title=None, wide=False, script="", theme=None, images=None):
     user_html = (
         _("<span class=\"user\">{a0}<a href=\"/logout\">התנתקות</a></span>", a0=escape(user)) if user else ""
     )
+    if is_guest():
+        user_html = _('<span class="user">אורח · <a href="/login">התחברות לספוטיפיי</a></span>')
     switch = vibe_switch() if session.get("token_info") else ""
     title = title or _("פלייליסטור")
     return (

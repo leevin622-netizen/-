@@ -1,6 +1,7 @@
 """
 יצירת פלייליסט: הטופס, בניית השירים, התצוגה המקדימה, "הוסף עוד שירים" ושמירה בספוטיפיי.
 """
+import re
 import secrets
 import time
 from html import escape
@@ -72,10 +73,9 @@ def build_form(error="", genre=""):
         f'<optgroup label="{escape(_(group))}">{options(items.keys())}</optgroup>'
         for group, items in EVENT_GROUPS.items()
     )
-    sources = (
-        f'<option value="search">{escape(_("🌍 מכל ספוטיפיי"))}</option>'
-        f'<option value="liked">{escape(_("❤️ רק מהשירים שאהבתי"))}</option>'
-    )
+    sources = f'<option value="search">{escape(_("🌍 מכל ספוטיפיי"))}</option>'
+    if not web.is_guest():
+        sources += f'<option value="liked">{escape(_("❤️ רק מהשירים שאהבתי"))}</option>'
     must_pick = (
         f'<fieldset class="group{" invalid" if error else ""}" id="must-pick">'
         f'<legend>{escape(_("מה מתאים לכם?"))}{req}</legend>'
@@ -97,8 +97,8 @@ def build_form(error="", genre=""):
         + field(escape(_("כמות שירים")),
                 f'<input name="count" type="number" value="20" min="5" max="{MAX_TRACKS}" required>',
                 escape(_("בין 5 ל-{a0}", a0=MAX_TRACKS)))
-        + f'<label class="check"><input type="checkbox" name="personal" checked> '
-        f'{escape(_("לשלב שירים של האמנים המועדפים עליי"))}</label>'
+        + ("" if web.is_guest() else f'<label class="check"><input type="checkbox" name="personal" checked> '
+                                     f'{escape(_("לשלב שירים של האמנים המועדפים עליי"))}</label>')
         + "</details>"
     )
     return page(
@@ -204,7 +204,8 @@ def recent_builds(skip_genres=()):
 def read_criteria():
     """הבחירות מהטופס, אחרי בדיקה: רק ערכים מהתפריטים, ומספרים בטווח."""
     genre = (request.form.get("genre", "").strip() or request.form.get("genre_choice", ""))[:60]
-    source = "liked" if request.form.get("source") == "liked" else "search"
+    # אורח אין לו שירים שאהב ואמנים מועדפים: רק חיפוש כללי
+    source = "liked" if request.form.get("source") == "liked" and not web.is_guest() else "search"
     mood = request.form.get("mood", "")
     mood = mood if mood in GENRE_HINTS else ""
     event = request.form.get("event", "")
@@ -220,7 +221,7 @@ def read_criteria():
         count = 20
     return {
         "source": source, "genre": genre, "mood": mood, "event": event, "language": language,
-        "count": count, "personal": "personal" in request.form,
+        "count": count, "personal": "personal" in request.form and not web.is_guest(),
         "ranges": read_ranges(), "years": read_years(),
     }
 
@@ -362,7 +363,13 @@ def preview_extras(html, has_features):
     if has_features:
         option = f'<option value="flow">{escape(_("⛰️ מסע אנרגיה (עולה לשיא ויורד)"))}</option>'
         html = html.replace(SORT_END, option + SORT_END, 1)
-    return html.replace(FORM_END, "</form>" + routes_library.export_toolbar("playlist") + '<p><a href="/build">', 1)
+    extra = routes_library.export_toolbar("playlist")
+    if web.is_guest():
+        # בלי חשבון אי אפשר לשמור בספוטיפיי: במקום כפתור השמירה, הסבר והתחברות
+        button = _('<a class="btn" href="/login">🔐 התחברות לשמירה בספוטיפיי</a>')
+        html = re.sub(r'<button class="btn" type="submit">[^<]*</button>', lambda _m: button, html, count=1)
+        extra = _('<div class="warn">אתם גולשים כאורחים, ולכן אי אפשר לשמור ישירות בספוטיפיי. לחצו "העתקת קישורי ספוטיפיי", פתחו פלייליסט חדש בספוטיפיי (במחשב) והדביקו בו (Ctrl+V). אפשר גם להעתיק רשימה או להוריד קובץ.</div>') + extra
+    return html.replace(FORM_END, "</form>" + extra + '<p><a href="/build">', 1)
 
 
 @app.route("/build/more", methods=["POST"])

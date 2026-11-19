@@ -187,6 +187,8 @@ def home():
             _("<h1>פלייליסטים שמתאימים בדיוק לרגע</h1>"
             '<p class="note">בחרו ז\'אנר, מצב רוח ואירוע, ופלייליסטור יבנה לכם פלייליסט חדש בספוטיפיי.</p>'
             '<a class="btn" href="/login">התחברות עם ספוטיפיי</a>')
+            + _('<p><a class="btn secondary" href="/guest">🎧 נסו בלי חשבון ספוטיפיי</a></p>'
+                '<p class="note">בלי התחברות אפשר לבנות פלייליסט ולהעתיק את הקישורים שלו לספוטיפיי. שמירה אוטומטית בחשבון דורשת התחברות.</p>')
             + (_(RELOGIN_NOTE) if relogin else ""),
             images=login_images(),
         )
@@ -239,6 +241,15 @@ def for_you():
         + _("<h2>🎧 בשבילך</h2><p class=\"note\">פלייליסט של {a0} שירים בלחיצה אחת, לפי הז'אנרים שאתם הכי שומעים, עם האמנים שאתם אוהבים.</p>", a0=FOR_YOU_TRACKS)
         + f'<div class="toolbar">{buttons}</div></form>'
     )
+
+
+@app.route("/guest")
+def guest():
+    """כניסה בלי חשבון ספוטיפיי: אפשר לבנות פלייליסט ולהעתיק או לייצא אותו, בלי לשמור בחשבון."""
+    if not session.get("token_info"):
+        session["guest"] = True
+        session.setdefault("user_id", "guest-" + secrets.token_urlsafe(8))
+    return redirect("/build")
 
 
 @app.route("/login")
@@ -295,6 +306,7 @@ def callback():
     except SpotifyOauthError:
         return page(_('<p>ההתחברות נכשלה. <a href="/login">נסו שוב</a>.</p>')), 400
     session["token_info"] = token_info
+    session.pop("guest", None)
     session.permanent = True
     user = user_client(token_info["access_token"]).current_user()
     session["user_name"] = user.get("display_name") or ""
