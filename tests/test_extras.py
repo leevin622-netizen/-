@@ -185,3 +185,10 @@ def test_stats_page_has_receipt_and_copy_button(logged_in):
 def test_hebrew_pool_terms_include_the_new_ones():
     import engine
     assert {"israeli love songs", "mizrahi ballad", "hebrew songs"} <= set(engine.HEBREW_POOL_TERMS)
+
+
+def test_playlist_export_points_to_a_transfer_service(logged_in):
+    client, _sp, csrf = logged_in
+    html = build(client, csrf, genre_choice="rock").get_data(as_text=True)
+    assert "tunemymusic.com/transfer" in html and 'rel="noopener"' in html
+    assert "tunemymusic" not in routes_library.export_toolbar("tracks")

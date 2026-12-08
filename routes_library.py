@@ -101,6 +101,8 @@ def export_toolbar(source):
         + (f'<button type="button" class="btn secondary" data-kind="links">{escape(_("🔗 העתקת קישורי ספוטיפיי"))}</button>'
            if source == "playlist" else "")
         + "</div>"
+        + (_('<p class="note">🔁 בלי חיבור לספוטיפיי? העתיקו את הרשימה והדביקו אותה ב-<a href="https://www.tunemymusic.com/transfer" target="_blank" rel="noopener">TuneMyMusic</a> (מקור: טקסט). הוא יוצר ממנה פלייליסט בספוטיפיי, Apple Music או YouTube Music.</p>')
+           if source == "playlist" else "")
     )
 
 
