@@ -46,12 +46,14 @@ GENRE_HINTS = {
 # לאווירה. הם לא משתתפים בחיפוש הרגיל, כדי שהז'אנר שנבחר לא יתדלדל
 MOOD_POOL_TERMS = {
     "שמח": ["feel good", "happy", "summer hits", "upbeat"],
-    "עצוב": ["sad songs", "melancholy", "heartbreak", "emotional", "piano ballad", "sad piano", "sad indie", "tearjerker", "acoustic sad"],
+    "עצוב": ["sad songs", "melancholy", "heartbreak", "emotional", "piano ballad", "sad piano", "sad indie", "tearjerker", "acoustic sad",
+             "sad acoustic", "depressing songs", "rainy day", "slow sad songs", "crying songs", "sad pop"],
     "אנרגטי": ["edm", "workout", "power", "hard rock"],
     "רגוע": ["relax", "calm", "peaceful", "acoustic chill", "lo-fi"],
     "רומנטי": ["love songs", "slow jams", "romance", "acoustic love"],
     "מוטיבציה": ["gym", "motivational", "hype", "epic"],
-    "שבור לב": ["heartbreak", "breakup songs", "crying", "lonely", "breakup ballad", "heartache", "missing you", "sad love songs"],
+    "שבור לב": ["heartbreak", "breakup songs", "crying", "lonely", "breakup ballad", "heartache", "missing you", "sad love songs",
+                 "break up", "broken heart", "lost love", "unrequited love", "sad ballad", "ex girlfriend"],
     "בא לרקוד": ["club", "dancefloor", "dance pop", "latin dance"],
     "חולמני": ["dream", "shoegaze", "ethereal", "chillwave"],
 }
