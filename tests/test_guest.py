@@ -93,3 +93,13 @@ def test_account_outside_the_allowlist_gets_a_friendly_page_and_guest_mode(clien
     assert response.status_code == 403 and "לא מאושר באפליקציה" in html and 'href="/build"' in html
     with client.session_transaction() as session:
         assert "token_info" not in session and session["guest"] and session["user_id"].startswith("guest-")
+
+
+def test_guests_share_one_build_budget(client, monkeypatch):
+    import web
+    monkeypatch.setattr(web, "GUEST_BUILD_LIMIT", (2, 600))
+    client.get("/guest")
+    with client.session_transaction() as s:
+        s["csrf"] = "t"
+    codes = [client.post("/build", data={"csrf": "t"}, headers={"X-Forwarded-For": f"9.9.9.{n}"}).status_code for n in range(3)]
+    assert codes[2] == 429 and 429 not in codes[:2]

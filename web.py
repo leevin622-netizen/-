@@ -114,6 +114,9 @@ RATE_LIMITS = {
 
 DEFAULT_LIMIT = ("all", 300, 60)
 
+# כל האורחים יחד. כל בנייה עולה בקשות לספוטיפיי, והמכסה משותפת גם למשתמשים המחוברים
+GUEST_BUILD_LIMIT = (60, 600)
+
 
 @app.before_request
 def note_activity():
@@ -126,9 +129,12 @@ def note_activity():
 def check_rate_limit():
     ip = ratelimit.client_ip(request.remote_addr, request.headers.get("X-Forwarded-For"))
     bucket, limit, window = RATE_LIMITS.get((request.method, request.path), DEFAULT_LIMIT)
-    if not ratelimit.allow(bucket, ip, limit, window):
+    allowed = ratelimit.allow(bucket, ip, limit, window)
+    if allowed and bucket == "build" and is_guest():
+        allowed = ratelimit.allow("guest-build", "everyone", *GUEST_BUILD_LIMIT)
+    if not allowed:
         return (
-            _('<!doctype html><meta charset="utf-8"><p dir="rtl">יותר מדי בקשות מהמכשיר הזה. נסו שוב בעוד כמה דקות.</p>'),
+            _('<!doctype html><meta charset="utf-8"><p dir="rtl">יותר מדי בקשות כרגע. נסו שוב בעוד כמה דקות.</p>'),
             429,
         )
 
